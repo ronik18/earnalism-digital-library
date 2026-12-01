@@ -14792,6 +14792,17 @@ async def admin_cache_status(_=Depends(require_admin)):
 
 app.include_router(api)
 
+# Kitchen Mate shares this Railway process and Motor pool only when explicitly enabled.
+# Its data, sessions and API routes are isolated in backend.kitchen_mate.
+if _env_bool("KITCHEN_MATE_ENABLED", False):
+    try:
+        from backend.kitchen_mate.api import build_router as build_kitchen_mate_router
+    except ModuleNotFoundError as exc:
+        if exc.name != "backend":
+            raise
+        from kitchen_mate.api import build_router as build_kitchen_mate_router
+    app.include_router(build_kitchen_mate_router(client))
+
 CANONICAL_PRODUCTION_CORS_ORIGINS = frozenset(
     {"https://theearnalism.com", "https://www.theearnalism.com"}
 )
